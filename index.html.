@@ -1,0 +1,181 @@
+
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10101c">
+<title>AI Animated Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10101c;color:#fff;font-family:Arial,sans-serif}
+header{padding:22px 18px;background:#19192b;border-bottom:1px solid #303047}
+.logo{font-size:25px;font-weight:800;color:#a78bfa}
+.logo span{color:white}
+header p{color:#aaa;font-size:12px;letter-spacing:2px}
+main{max-width:850px;margin:auto;padding:20px}
+.panel{background:#1c1c30;border:1px solid #35354d;border-radius:17px;padding:19px;margin-bottom:17px}
+h2{font-size:18px;margin-top:0}
+label{display:block;font-size:13px;color:#ccc;margin:15px 0 8px}
+textarea,select,input{width:100%;padding:14px;border-radius:10px;border:1px solid #41415c;background:#111121;color:white;font-size:15px}
+textarea{min-height:125px;resize:vertical}
+button{border:0;border-radius:11px;padding:14px 18px;font-size:15px;font-weight:bold;cursor:pointer}
+.primary{width:100%;background:linear-gradient(90deg,#7c3aed,#a855f7);color:white;margin-top:18px}
+.secondary{background:#34344b;color:white}
+button:active{transform:scale(.98)}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.scene{background:#121222;border:1px solid #38384f;padding:13px;border-radius:12px;margin-top:10px}
+.scene strong{color:#c4b5fd}
+.scene p{color:#ccc;font-size:14px;line-height:1.5}
+.muted{color:#999;font-size:12px;line-height:1.5}
+#result{display:none}
+.footer{text-align:center;color:#777;font-size:12px;padding:25px}
+.tag{display:inline-block;background:#34304e;color:#d8b4fe;padding:7px 10px;border-radius:20px;font-size:12px;margin:3px}
+@media(max-width:480px){.options{grid-template-columns:1fr}main{padding:13px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">AI <span>Animated Studio</span></div>
+ <p>YOUR PERSONAL AI VIDEO CREATOR</p>
+</header>
+
+<main>
+ <div class="panel">
+  <h2>🎬 Krijo filmin tënd të animuar</h2>
+  <p class="muted">Shkruaj idenë tënde dhe përgatit projektin për animacion 3D.</p>
+
+  <label>Ideja ose skenari i videos</label>
+  <textarea id="idea" placeholder="Për shembull: Tre shokë udhëtojnë me makinë drejt detit. Gjatë rrugës u ndodhin situata shumë humoristike..."></textarea>
+
+  <div class="options">
+   <div>
+    <label>Stili</label>
+    <select id="style">
+     <option value="3D Cartoon">Animacion 3D Cartoon</option>
+     <option value="3D Realistic">3D Realist</option>
+     <option value="3D Fantasy">3D Fantazi</option>
+    </select>
+   </div>
+   <div>
+    <label>Kohëzgjatja</label>
+    <select id="duration">
+     <option value="60">60 sekonda</option>
+     <option value="30">30 sekonda</option>
+     <option value="15">15 sekonda</option>
+    </select>
+   </div>
+   <div>
+    <label>Formati</label>
+    <select id="format">
+     <option value="9:16">TikTok / Reels (9:16)</option>
+     <option value="16:9">YouTube (16:9)</option>
+     <option value="1:1">Katror (1:1)</option>
+    </select>
+   </div>
+   <div>
+    <label>Personazhet</label>
+    <select id="characters">
+     <option>3 personazhe</option>
+     <option>1 personazh</option>
+     <option>2 personazhe</option>
+     <option>4 personazhe</option>
+     <option>5 personazhe</option>
+    </select>
+   </div>
+  </div>
+
+  <label>Gjuha e dialogëve</label>
+  <select id="language">
+   <option>Shqip</option>
+   <option>Anglisht</option>
+   <option>Italisht</option>
+  </select>
+
+  <button class="primary" onclick="generate()">✨ Përgatit projektin</button>
+  <p class="muted">Versioni fillestar përgatit skenarin dhe ndarjen e skenave. Gjenerimi real i videos do të lidhet në hapin tjetër.</p>
+ </div>
+
+ <div class="panel" id="result">
+  <h2>🎥 Projekti yt</h2>
+  <div id="summary"></div>
+  <div id="scenes"></div>
+  <button class="primary" onclick="downloadProject()">⬇ Shkarko projektin</button>
+ </div>
+</main>
+
+<div class="footer">AI ANIMATED STUDIO · CREATE YOUR OWN WORLD</div>
+
+<script>
+let currentProject = "";
+
+function generate(){
+ const idea=document.getElementById("idea").value.trim();
+ if(!idea){
+  alert("Shkruaj fillimisht idenë e videos!");
+  return;
+ }
+
+ const duration=Number(document.getElementById("duration").value);
+ const count=Math.ceil(duration/10);
+ const style=document.getElementById("style").value;
+ const format=document.getElementById("format").value;
+ const characters=document.getElementById("characters").value;
+ const language=document.getElementById("language").value;
+
+ const sentences=idea.split(/[.!?]+/).map(x=>x.trim()).filter(Boolean);
+ const scenes=document.getElementById("scenes");
+ scenes.innerHTML="";
+
+ let output="AI ANIMATED STUDIO\n\nIDEJA: "+idea+
+ "\nSTILI: "+style+"\nKOHËZGJATJA: "+duration+
+ " sekonda\nFORMATI: "+format+"\nPERSONAZHET: "+characters+
+ "\nGJUHA: "+language+"\n\nSKENAT:\n";
+
+ for(let i=0;i<count;i++){
+  const start=i*10;
+  const end=Math.min((i+1)*10,duration);
+  const part=sentences.length ? sentences[i%sentences.length] : idea;
+
+  const description=i===0
+   ? "Hyrja dhe prezantimi i historisë: "+part
+   : i===count-1
+   ? "Mbyllja e historisë dhe përfundimi: "+part
+   : "Vazhdimi i aventurës: "+part;
+
+  const scene=document.createElement("div");
+  scene.className="scene";
+  const title=document.createElement("strong");
+  title.textContent="SKENA "+(i+1)+" · "+start+"–"+end+" sekonda";
+  const paragraph=document.createElement("p");
+  paragraph.textContent=description;
+  scene.append(title,paragraph);
+  scenes.appendChild(scene);
+
+  output+="\nSKENA "+(i+1)+" ("+start+"–"+end+" sekonda)\n"+description+"\n";
+ }
+
+ currentProject=output;
+ document.getElementById("summary").innerHTML=
+ '<span class="tag">'+style+'</span>'+
+ '<span class="tag">'+duration+' sekonda</span>'+
+ '<span class="tag">'+format+'</span>'+
+ '<span class="tag">'+characters+'</span>';
+
+ document.getElementById("result").style.display="block";
+ document.getElementById("result").scrollIntoView({behavior:"smooth"});
+}
+
+function downloadProject(){
+ if(!currentProject)return;
+ const blob=new Blob([currentProject],{type:"text/plain;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="AI-Animated-Studio-Projekti.txt";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
