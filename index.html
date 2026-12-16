@@ -1,0 +1,523 @@
+
+<!doctype html>
+<html lang="sq">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>AI Animated Studio</title>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1220;
+      --panel: #121d30;
+      --text: #f4f7fb;
+      --muted: #a9b6c9;
+      --line: #2a3a54;
+      --accent: #7c5cff;
+      --accent2: #22c7a9;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 15% 0%, #1d2b4a 0, transparent 38%), var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    .wrap {
+      width: min(100% - 28px, 980px);
+      margin: 0 auto;
+      padding: 28px 0 48px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--accent), #22c7a9);
+      font-size: 24px;
+    }
+
+    h1 {
+      font-size: clamp(24px, 5vw, 34px);
+      margin: 0;
+      letter-spacing: -.7px;
+    }
+
+    .tagline {
+      color: var(--muted);
+      margin: 5px 0 0;
+      font-size: 14px;
+    }
+
+    .panel {
+      background: linear-gradient(180deg, #152239, #101a2b);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 18px 45px #0003;
+    }
+
+    .panel h2 {
+      margin: 0 0 16px;
+      font-size: 19px;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 650;
+      margin: 0 0 8px;
+    }
+
+    textarea, select {
+      width: 100%;
+      border: 1px solid #354760;
+      border-radius: 12px;
+      background: #0c1627;
+      color: var(--text);
+      padding: 13px 14px;
+      font: inherit;
+      outline: none;
+    }
+
+    textarea {
+      min-height: 145px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    textarea:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px #7c5cff22;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 12px;
+      margin: 7px 0 0;
+      line-height: 1.5;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 15px;
+      margin-top: 17px;
+    }
+
+    .field { min-width: 0; }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 13px 18px;
+      font: inherit;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    button:active { transform: scale(.98); }
+
+    .primary {
+      color: white;
+      background: linear-gradient(135deg, var(--accent), #5a7cff);
+      flex: 1 1 210px;
+    }
+
+    .secondary {
+      color: var(--text);
+      background: #263650;
+      border: 1px solid #3a4c68;
+    }
+
+    .success {
+      color: #06231e;
+      background: var(--accent2);
+    }
+
+    .notice {
+      border: 1px solid #47614f;
+      background: #122b29;
+      color: #c9f7e9;
+      border-radius: 13px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .status {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 13px 0 0;
+      min-height: 18px;
+    }
+
+    #results { display: none; }
+
+    .scene {
+      background: #0c1627;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 11px;
+    }
+
+    .scene-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .scene-head strong { color: #c9c0ff; }
+
+    .scene p {
+      margin: 6px 0;
+      color: #dce5f2;
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    .pill {
+      font-size: 11px;
+      color: #c8d4e6;
+      border: 1px solid #40516b;
+      padding: 4px 8px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+
+    footer {
+      text-align: center;
+      color: #8392a9;
+      font-size: 12px;
+      padding: 8px 0 0;
+    }
+
+    @media (max-width: 620px) {
+      .wrap {
+        width: min(100% - 20px, 980px);
+        padding-top: 20px;
+      }
+
+      .panel {
+        padding: 16px;
+        border-radius: 16px;
+      }
+
+      .grid { grid-template-columns: 1fr; gap: 13px; }
+      header { align-items: flex-start; }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="wrap">
+
+    <header>
+      <div class="logo" aria-hidden="true">🎬</div>
+      <div>
+        <h1>AI Animated Studio</h1>
+        <p class="tagline">Ktheje idenë tënde në një projekt animacioni.</p>
+      </div>
+    </header>
+
+    <section class="panel">
+      <h2>1. Përshkruaj historinë</h2>
+
+      <label for="idea">Ideja ose historia jote</label>
+
+      <textarea id="idea" placeholder="Shembull: Një djalë i vogël gjen një hartë sekrete dhe nis një aventurë në një pyll magjik..."></textarea>
+
+      <p class="hint">
+        Shkruaj disa fjali. Sa më e qartë të jetë historia,
+        aq më i dobishëm do të jetë plani i skenave.
+      </p>
+
+      <div class="grid">
+
+        <div class="field">
+          <label for="style">Stili i animacionit</label>
+          <select id="style">
+            <option value="3D Cartoon">3D Cartoon</option>
+            <option value="Realist">Realist</option>
+            <option value="Fantazi">Fantazi</option>
+            <option value="Anime">Anime</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="duration">Kohëzgjatja</label>
+          <select id="duration">
+            <option value="60">60 sekonda</option>
+            <option value="30">30 sekonda</option>
+            <option value="15">15 sekonda</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="format">Formati i videos</label>
+          <select id="format">
+            <option value="9:16">9:16 – TikTok / Reels</option>
+            <option value="16:9">16:9 – YouTube</option>
+            <option value="1:1">1:1 – Katror</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="language">Gjuha</label>
+          <select id="language">
+            <option value="Shqip">Shqip</option>
+            <option value="Anglisht">Anglisht</option>
+            <option value="Italisht">Italisht</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="characters">Numri i personazheve</label>
+          <select id="characters">
+            <option value="1">1 personazh</option>
+            <option value="2" selected>2 personazhe</option>
+            <option value="3">3 personazhe</option>
+            <option value="4">4 personazhe</option>
+          </select>
+        </div>
+
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="createBtn" type="button">
+          ✨ Përgatit projektin
+        </button>
+
+        <button class="secondary" id="clearBtn" type="button">
+          Pastro
+        </button>
+      </div>
+
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel" id="results">
+      <h2>2. Projekti yt</h2>
+
+      <div class="notice">
+        Ky version përgatit skenarin dhe ndarjen e skenave.
+        Gjenerimi i personazheve 3D, animacionit real dhe eksporti MP4
+        me AI do të kërkojnë lidhjen e shërbimeve përkatëse.
+      </div>
+
+      <div id="sceneList"></div>
+
+      <div class="actions">
+        <button class="success" id="downloadBtn" type="button">
+          ⬇ Shkarko projektin (.txt)
+        </button>
+      </div>
+    </section>
+
+    <footer>AI Animated Studio · Versioni fillestar</footer>
+
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const byId = (id) => document.getElementById(id);
+      let currentProjectText = "";
+
+      function splitIntoScenes(story, requestedCount) {
+        const clean = story.replace(/\s+/g, " ").trim();
+        const sentences = clean.match(/[^.!?]+[.!?]?/g) || [clean];
+        const parts = sentences.map(s => s.trim()).filter(Boolean);
+
+        const count = Math.min(
+          requestedCount,
+          Math.max(1, parts.length)
+        );
+
+        const scenes = Array.from(
+          { length: count },
+          () => []
+        );
+
+        parts.forEach((part, index) => {
+          scenes[index % count].push(part);
+        });
+
+        return scenes.map((items, index) => ({
+          number: index + 1,
+          text: items.join(" ") || clean,
+          seconds: Math.floor(
+            Number(byId("duration").value) / count
+          ) + (
+            index < Number(byId("duration").value) % count ? 1 : 0
+          )
+        }));
+      }
+
+      function createProject() {
+        const idea = byId("idea").value.trim();
+
+        if (idea.length < 10) {
+          byId("status").textContent =
+            "Shkruaj një histori me të paktën 10 karaktere.";
+          byId("idea").focus();
+          return;
+        }
+
+        const duration = Number(byId("duration").value);
+
+        const sceneCount =
+          duration === 60 ? 6 :
+          duration === 30 ? 4 : 3;
+
+        const scenes = splitIntoScenes(idea, sceneCount);
+
+        const settings = {
+          style: byId("style").value,
+          duration: duration,
+          format: byId("format").value,
+          language: byId("language").value,
+          characters: byId("characters").value
+        };
+
+        const sceneList = byId("sceneList");
+        sceneList.replaceChildren();
+
+        scenes.forEach(scene => {
+          const card = document.createElement("article");
+          card.className = "scene";
+
+          const head = document.createElement("div");
+          head.className = "scene-head";
+
+          const title = document.createElement("strong");
+          title.textContent = "Skena " + scene.number;
+
+          const time = document.createElement("span");
+          time.className = "pill";
+          time.textContent = scene.seconds + " sek.";
+
+          const description = document.createElement("p");
+          description.textContent = scene.text;
+
+          const direction = document.createElement("p");
+
+          direction.textContent =
+            "Udhëzim vizual: " +
+            settings.style + ", " +
+            settings.characters +
+            " personazh/e, format " +
+            settings.format + ".";
+
+          head.append(title, time);
+          card.append(head, description, direction);
+          sceneList.append(card);
+        });
+
+        currentProjectText = [
+          "AI ANIMATED STUDIO – PROJEKT",
+          "================================",
+          "Stili: " + settings.style,
+          "Kohëzgjatja: " + settings.duration + " sekonda",
+          "Formati: " + settings.format,
+          "Gjuha: " + settings.language,
+          "Numri i personazheve: " + settings.characters,
+          "",
+          "HISTORIA",
+          idea,
+          "",
+          "SKENAT",
+          ...scenes.flatMap(scene => [
+            "Skena " + scene.number +
+              " (" + scene.seconds + " sekonda)",
+            scene.text,
+            "Udhëzim vizual: " +
+              settings.style + ", " +
+              settings.characters +
+              " personazh/e, format " +
+              settings.format + ".",
+            ""
+          ]),
+          "Shënim: Ky është plan skenari, jo video e gjeneruar."
+        ].join("\n");
+
+        byId("results").style.display = "block";
+
+        byId("status").textContent =
+          "Projekti u përgatit me sukses. Mund ta shkarkosh më poshtë.";
+
+        byId("results").scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+      }
+
+      function downloadProject() {
+        if (!currentProjectText) {
+          byId("status").textContent =
+            "Së pari përgatit projektin.";
+          return;
+        }
+
+        const blob = new Blob(
+          [currentProjectText],
+          { type: "text/plain;charset=utf-8" }
+        );
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "projekti-ai-animated-studio.txt";
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function clearProject() {
+        byId("idea").value = "";
+        byId("results").style.display = "none";
+        byId("sceneList").replaceChildren();
+        byId("status").textContent = "";
+        currentProjectText = "";
+        byId("idea").focus();
+      }
+
+      byId("createBtn").addEventListener("click", createProject);
+      byId("downloadBtn").addEventListener("click", downloadProject);
+      byId("clearBtn").addEventListener("click", clearProject);
+
+    })();
+  </script>
+</body>
+</html>
