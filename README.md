@@ -1,1 +1,1 @@
-# ai-animated-studio.
+# ai-animated-studio
